@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="19px" height="18px" viewBox="818.5 886.5 19 18" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <mask fill="white" id="Clip64">
+      <path d="M 789.5 831  L 866.5 831  L 866.5 861  L 789.5 861  Z M 789.5 794  L 866.5 794  L 866.5 906  L 789.5 906  Z " fill-rule="evenodd" />
+    </mask>
+  </defs>
+  <g transform="matrix(0 1 -1 0 1723.5 67.5 )">
+    <path d="M 828.5 831  L 828.5 795  M 828.5 861  L 828.5 896  " stroke-width="1" stroke-dasharray="0" stroke="rgba(85, 85, 85, 1)" fill="none" class="stroke" />
+    <path d="M 833.1464466094068 890.9464466094067  L 828.5 895.5928932188135  L 823.8535533905932 890.9464466094067  L 823.1464466094068 891.6535533905932  L 828.1464466094068 896.6535533905932  L 828.5 897.0071067811864  L 828.8535533905932 896.6535533905932  L 833.8535533905932 891.6535533905932  L 833.1464466094068 890.9464466094067  Z " fill-rule="nonzero" fill="rgba(85, 85, 85, 1)" stroke="none" class="fill" mask="url(#Clip64)" />
+  </g>
+</svg>

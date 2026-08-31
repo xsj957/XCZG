@@ -1,0 +1,126 @@
+/*
+  需求：XXX公司希望不展示title信息。
+  处理方案：
+  1. 先记录页面的title值，然后将title改为空
+  2. 通过获取接口的返回值，判断页面是否需要展示title信息。
+  3. 如果展示title信息，那么则将title值改为记录的title值。
+  4. 如果不展示title信息，那么就将title信息设置为空。
+  5. 监听title值的变化，如果title值有变化，那么就记录title值。并重复前面的判断逻辑
+*/
+// 闭包处理，避免影响全局变量，或者被全局变量影响
+;(function() {
+  try {
+    var oldTitle = document.title
+    var emptyTitle = '\u200B' // 空字符串会显示网址，这里设置为零宽空格
+    document.title = emptyTitle
+    /** 是否展示title信息 */
+    var hideTitle = false
+    /** 替换title中 蓝湖 为配置的公司名称 */
+    var companyName = '蓝湖'
+
+    handleSetTitle()
+    getTitleConfig()
+    watchTitle()
+  } catch (e) {
+    console.error(e)
+  }
+  /** 获取title配置 */
+  function getTitleConfig() {
+    var url = '/api/epm/global_conf'
+    fetch(url).then(function(res) {
+      res
+        .json()
+        .then(function(data) {
+          if (data && data.result) {
+            if (typeof data.result.web_title_hide === 'boolean') {
+              hideTitle = data.result.web_title_hide
+            }
+            if (typeof data.result.web_title_company === 'string') {
+              companyName = data.result.web_title_company
+            }
+          } else {
+            hideTitle = false
+          }
+        })
+        .catch(function(err) {
+          console.error(err)
+          hideTitle = false
+        })
+        .finally(function() {
+          setTitle(document.title === emptyTitle ? oldTitle : document.title)
+        })
+    })
+  }
+
+  /**
+   * 设置标题
+   * @param {string} title
+   */
+  function setTitle(title) {
+    var aimTitle = getFinalTitle(title)
+    if (aimTitle === document.title) {
+      return
+    }
+    document.title = aimTitle
+  }
+
+  /**
+   * 替换公司名
+   */
+  function replaceCompanyName(title) {
+    // 英文下 替换 /蓝湖/ig 为英文公司名？ 蓝湖英文不完善，先不做这个逻辑
+    if (companyName === '蓝湖') {
+      return title
+    }
+    return title.replace(/蓝湖/g, companyName)
+  }
+
+  // 监听标题变化
+  function observeTitleChange(callback) {
+    var targetNode = document.querySelector('title')
+    if (!targetNode) return
+
+    var observer = new MutationObserver(function(mutations) {
+      mutations.forEach(function(mutation) {
+        if (mutation.type === 'childList') {
+          callback(document.title)
+        }
+      })
+    })
+
+    observer.observe(targetNode, {
+      childList: true,
+    })
+
+    // 页面销毁时取消监听，浏览器自己处理，这里省略不写
+  }
+
+  /**
+   * 监听标题变化
+   */
+  function watchTitle() {
+    observeTitleChange(function(title) {
+      setTitle(title)
+    })
+  }
+
+  /** 劫持设置title的方法 */
+  function handleSetTitle() {
+    var originalTitle = Object.getOwnPropertyDescriptor(Document.prototype, 'title')
+
+    Object.defineProperty(document, 'title', {
+      set: function(value) {
+        originalTitle.set.call(this, getFinalTitle(value))
+      },
+      get: originalTitle.get,
+    })
+  }
+
+  /** 根据需要设置的title值，返回最终的title值 */
+  function getFinalTitle(title) {
+    if (hideTitle) {
+      return emptyTitle
+    }
+    return replaceCompanyName(title)
+  }
+})()

@@ -1,0 +1,3 @@
+'use strict';
+
+window.axureVersion = "75fe1e93fb10c707d7055d5d862102cab3fb4002";
