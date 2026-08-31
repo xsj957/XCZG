@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>押金账单推送移除 - 业务流程图</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: #f0f2f5;
+    padding: 40px 20px;
+    color: #333;
+  }
+  .container { max-width: 1200px; margin: 0 auto; }
+
+  h1 {
+    text-align: center;
+    font-size: 28px;
+    font-weight: 700;
+    color: #1a1a2e;
+    margin-bottom: 8px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 15px;
+    color: #888;
+    margin-bottom: 40px;
+  }
+
+  /* Section cards */
+  .section {
+    background: #fff;
+    border-radius: 16px;
+    padding: 36px 40px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+  .section-title {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title .badge {
+    display: inline-block;
+    padding: 3px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #fff;
+  }
+  .badge-before { background: linear-gradient(135deg, #f56c6c, #e84242); }
+  .badge-after { background: linear-gradient(135deg, #67c23a, #4ea82a); }
+  .badge-diff { background: linear-gradient(135deg, #409eff, #2d7dd6); }
+
+  /* Flow rows */
+  .flow-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 20px;
+    gap: 0;
+  }
+  .flow-row:last-child { margin-bottom: 0; }
+
+  .way-label {
+    width: 110px;
+    flex-shrink: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: #666;
+    text-align: center;
+    padding: 10px 8px;
+    background: #f5f7fa;
+    border-radius: 8px;
+    margin-right: 16px;
+  }
+
+  .flow-chain {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    gap: 0;
+  }
+
+  .flow-node {
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 500;
+    white-space: nowrap;
+    text-align: center;
+    flex-shrink: 0;
+  }
+  .node-action {
+    background: #ecf5ff;
+    color: #409eff;
+    border: 1.5px solid #b3d8ff;
+  }
+  .node-system {
+    background: #fdf6ec;
+    color: #e6a23c;
+    border: 1.5px solid #f5dab1;
+  }
+  .node-visible {
+    background: #f0f9eb;
+    color: #67c23a;
+    border: 1.5px solid #c2e7b0;
+  }
+  .node-hidden {
+    background: #fef0f0;
+    color: #f56c6c;
+    border: 1.5px solid #fbc4c4;
+  }
+
+  .arrow {
+    font-size: 20px;
+    color: #c0c4cc;
+    margin: 0 6px;
+    flex-shrink: 0;
+  }
+
+  /* Comparison table */
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .compare-card {
+    border-radius: 12px;
+    padding: 24px;
+    border: 2px solid;
+  }
+  .compare-before {
+    background: #fff5f5;
+    border-color: #fbc4c4;
+  }
+  .compare-after {
+    background: #f0f9eb;
+    border-color: #c2e7b0;
+  }
+  .compare-card h3 {
+    font-size: 16px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .compare-card ul {
+    list-style: none;
+    padding: 0;
+  }
+  .compare-card li {
+    padding: 8px 0;
+    font-size: 14px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    line-height: 1.6;
+  }
+  .compare-card li .icon {
+    flex-shrink: 0;
+    width: 20px;
+    text-align: center;
+  }
+
+  /* Note box */
+  .note-box {
+    background: linear-gradient(135deg, #ecf5ff, #f0f9eb);
+    border-left: 4px solid #409eff;
+    border-radius: 0 12px 12px 0;
+    padding: 20px 24px;
+    margin-top: 24px;
+    font-size: 14px;
+    line-height: 1.8;
+    color: #555;
+  }
+  .note-box strong { color: #333; }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    justify-content: center;
+    gap: 28px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: #666;
+  }
+  .legend-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 4px;
+  }
+  .dot-action { background: #ecf5ff; border: 1.5px solid #b3d8ff; }
+  .dot-system { background: #fdf6ec; border: 1.5px solid #f5dab1; }
+  .dot-visible { background: #f0f9eb; border: 1.5px solid #c2e7b0; }
+  .dot-hidden { background: #fef0f0; border: 1.5px solid #fbc4c4; }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <h1>押金账单推送移除 — 业务流程图</h1>
+  <p class="subtitle">需求：移除球房助手中关于押金账单的推送通知</p>
+
+  <!-- ========== 改动前 ========== -->
+  <div class="section">
+    <div class="section-title">
+      <span class="badge badge-before">改动前</span>
+      用户在球房助手小程序中<strong>可以看到</strong>押金账单
+    </div>
+
+    <div class="flow-row">
+      <div class="way-label">方式一<br>合同触发</div>
+      <div class="flow-chain">
+        <div class="flow-node node-action">新增/续约/变更合同<br>（押金金额 &gt; 0）</div>
+        <span class="arrow">→</span>
+        <div class="flow-node node-action">合同手动生效</div>
+        <span class="arrow">→</span>
+        <div class="flow-node node-system">系统自动生成<br>押金账单</div>
+        <span class="arrow">→</span>
+        <div class="flow-node node-visible">✅ 小程序可见<br>押金账单 + 推送催缴</div>
+      </div>
+    </div>
+
+    <div class="flow-row">
+      <div class="way-label">方式二<br>手动新增</div>
+      <div class="flow-chain">
+        <div class="flow-node node-action">保证金管理<br>点击「新增」</div>
+        <span class="arrow">→</span>
+        <div class="flow-node node-action">填写信息<br>点击「生成押金」</div>
+        <span class="arrow">→</span>
+        <div class="flow-node node-system">押金账单<br>生效</div>
+        <span class="arrow">→</span>
+        <div class="flow-node node-visible">✅ 小程序可见<br>押金账单 + 推送催缴</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 改动后 ========== -->
+  <div class="section">
+    <div class="section-title">
+      <span class="badge badge-after">改动后</span>
+      用户在球房助手小程序中<strong>无法看到</strong>押金账单
+    </div>
+
+    <div class="flow-row">
+      <div class="way-label">方式一<br>合同触发</div>
+      <div class="flow-chain">
+        <div class="flow-node node-action">新增/续约/变更合同<br>（押金金额 &gt; 0）</div>
+        <span class="arrow">→</span>
+        <div class="flow-node node-action">合同手动生效</div>
+        <span class="arrow">→</span>
+        <div class="flow-node node-system">系统自动生成<br>押金账单</div>
+        <span class="arrow">→</span>
+        <div class="flow-node node-hidden">❌ 小程序不可见<br>不推送催缴</div>
+      </div>
+    </div>
+
+    <div class="flow-row">
+      <div class="way-label">方式二<br>手动新增</div>
+      <div class="flow-chain">
+        <div class="flow-node node-action">保证金管理<br>点击「新增」</div>
+        <span class="arrow">→</span>
+        <div class="flow-node node-action">填写信息<br>点击「生成押金」</div>
+        <span class="arrow">→</span>
+        <div class="flow-node node-system">押金账单<br>生效</div>
+        <span class="arrow">→</span>
+        <div class="flow-node node-hidden">❌ 小程序不可见<br>不推送催缴</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 对比 ========== -->
+  <div class="section">
+    <div class="section-title">
+      <span class="badge badge-diff">核心差异</span>
+      改动前后对比
+    </div>
+
+    <div class="compare-grid">
+      <div class="compare-card compare-before">
+        <h3>🔴 改动前</h3>
+        <ul>
+          <li><span class="icon"></span> 后台生成押金账单</li>
+          <li><span class="icon">👀</span> 小程序<strong>可见</strong>押金账单</li>
+          <li><span class="icon">🔔</span> 小程序<strong>推送</strong>催缴消息</li>
+          <li><span class="icon">📱</span> 微信<strong>收到</strong>推送通知</li>
+          <li><span class="icon">️</span> 痛点：交费后合同变更仍重复推送</li>
+        </ul>
+      </div>
+      <div class="compare-card compare-after">
+        <h3>🟢 改动后</h3>
+        <ul>
+          <li><span class="icon">📋</span> 后台<strong>照常</strong>生成押金账单</li>
+          <li><span class="icon"></span> 小程序<strong>不可见</strong>押金账单</li>
+          <li><span class="icon">🔕</span> <strong>不推送</strong>催缴消息</li>
+          <li><span class="icon">📵</span> 微信<strong>不收到</strong>推送通知</li>
+          <li><span class="icon">✅</span> 解决重复推送问题</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="note-box">
+      <strong>⚡ 关键说明：</strong><br>
+      • 后台「保证金管理」页面的押金账单<strong>仍然正常生成和展示</strong>，数据不受影响<br>
+      • 仅<strong>球房助手小程序端</strong>不再展示押金账单、不再推送催缴消息<br>
+      • 后台「账单明细」页面押金账单<strong>仍可操作</strong>（发送提醒、修改金额等），但点击后不触发小程序推送<br>
+      • 非押金账单（月租/年租等）的推送逻辑<strong>不受影响</strong>
+    </div>
+  </div>
+
+  <!-- Legend -->
+  <div class="legend">
+    <div class="legend-item"><div class="legend-dot dot-action"></div> 财务操作</div>
+    <div class="legend-item"><div class="legend-dot dot-system"></div> 系统处理</div>
+    <div class="legend-item"><div class="legend-dot dot-visible"></div> 小程序可见 ✅</div>
+    <div class="legend-item"><div class="legend-dot dot-hidden"></div> 小程序不可见 ❌</div>
+  </div>
+
+</div>
+</body>
+</html>
